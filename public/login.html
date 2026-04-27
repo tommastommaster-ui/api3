@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+</head>
+
+<body>
+    <h1>Login User</h1>
+    <form id="loginPage">
+        <input class="input" type="text" id="username_or_email" placeholder="username or email">
+        <input class="input" type="password" id="password" placeholder="password">
+
+        <button type="submit" class="onlyButton">Login</button>
+        <a href="register.html"> Register</a>
+    </form>
+    <div id="chatWindow" class="chatWindow">
+        <div id="messages"></div>
+        <form id="chat-form">
+            <input type="text" id="chatInput" placeholder="Type your message..." />
+            <button type="submit">Send</button>
+        </form>
+    </div>
+    <div id="userList"></div>
+
+
+</body>
+<script src="../dist/scriptLog.js"></script>
+
+</html>

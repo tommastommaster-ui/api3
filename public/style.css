@@ -1,0 +1,90 @@
+h1{
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 50px;
+    font-size: 70px;
+
+}
+body
+{
+    background-color: rgb(88, 84, 84);
+}
+.onlyButton
+{
+    margin-top: 20px;
+    background-color: rgb(31, 164, 241);
+    border: 2px solid black;
+    border-radius: 35px;
+    padding: 16px;
+    width: 150px;
+    font-size: 15px;
+}
+
+button {
+    border: 2px solid black;
+    padding: 2px;
+    
+}
+
+
+#registerPage, #loginPage
+{
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+input
+{
+    padding: 10px;
+    width: 250px;
+    border: 2px solid rgb(0, 0, 0);
+    font-size: 15px;
+}
+
+a{
+    color: rgb(0, 0, 255);
+}
+
+#userList{
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    color: white;
+}
+
+.chatWindow{
+    display: none;
+}
+
+.display {
+    display: block;
+    width: 280px;
+}
+
+#messages {
+    display: flex;
+    flex-direction: column;
+}
+
+.mine {
+    align-self: flex-start;
+    background-color: #d1ffd1;
+}
+
+.other {
+    align-self: flex-end;
+    background-color: #c5e7fd;
+}
+
+.message {
+    max-width: 70%;
+    padding: 6px;
+    margin: 5px;
+    border-radius: 8px;
+    word-break: break-word;
+}
