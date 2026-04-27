@@ -19,7 +19,7 @@ formLogin.addEventListener("submit", (event) => __awaiter(void 0, void 0, void 0
         password: document.getElementById("password").value,
     };
     yield loginUser(user);
-    getUsers();
+    yield loadUsers();
 }));
 const chatForm = document.getElementById("chat-form");
 chatForm.addEventListener("submit", (event) => __awaiter(void 0, void 0, void 0, function* () {
@@ -27,13 +27,13 @@ chatForm.addEventListener("submit", (event) => __awaiter(void 0, void 0, void 0,
     if (!token || !id || !currentChatUserId)
         return;
     const input = document.getElementById("chatInput");
-    const message = input.value;
-    if (message.trim() === "")
+    const message = input.value.trim(); //wieso brauche ich hier trim
+    if (!message)
         return;
-    yield sendMessage(token, id, currentChatUserId, message);
+    yield sendMessage(message);
     input.value = ""; // Input leeren
     // optional: Chat neu laden
-    yield loadConversation(token, id, currentChatUserId);
+    yield loadConversation();
 }));
 function loginUser(user) {
     return __awaiter(this, void 0, void 0, function* () {
@@ -44,60 +44,54 @@ function loginUser(user) {
             method: "POST",
             body: formData
         });
-        const server = yield result.json();
-        if (server.token && server.id) {
-            token = server.token;
-            id = server.id;
+        const data = yield result.json();
+        if (data.token && data.id) {
+            token = data.token;
+            id = data.id;
         }
-        console.log(server);
     });
 }
-function getUsers() {
+function loadUsers() {
     return __awaiter(this, void 0, void 0, function* () {
         if (token && id) {
-            const tokenReady = token;
-            const idReady = id;
-            const formData = new FormData();
-            formData.append("token", tokenReady);
-            formData.append("id", idReady);
             const url = `http://webp-ilv-backend.cs.technikum-wien.at/messenger/get_users.php?token=${token}&id=${id}`;
             const result = yield fetch(url, {
                 method: "GET"
             });
             const users = yield result.json();
             console.log(users);
-            if (token && id) {
-                renderUsers(users);
-                if (currentChatUserId) {
-                    loadConversation(token, id, currentChatUserId);
-                }
-            }
+            renderUsers(users);
         }
     });
 }
-function loadConversation(token, user, user2) {
+function loadConversation() {
     return __awaiter(this, void 0, void 0, function* () {
-        const url = `http://webp-ilv-backend.cs.technikum-wien.at/messenger/get_conversation.php?token=${token}&user1_id=${user}&user2_id=${user2}`;
+        const url = `http://webp-ilv-backend.cs.technikum-wien.at/messenger/get_conversation.php?token=${token}&user1_id=${id}&user2_id=${currentChatUserId}`;
         const result = yield fetch(url, {
             method: "GET"
         });
         const conversation = yield result.json();
         console.log(conversation);
         if (id) {
-            renderMessages(conversation, id);
+            renderMessages(conversation);
         }
     });
 }
-function renderMessages(messages, id) {
-    const container = document.getElementById("messages");
-    container.innerHTML = "";
-    messages.forEach(msg => {
-        const div = document.createElement("div");
-        const isMine = msg.sender_id === id;
-        div.classList.add("message");
-        div.classList.add(isMine ? "mine" : "other");
-        div.textContent = msg.message;
-        container.appendChild(div);
+function sendMessage(message) {
+    return __awaiter(this, void 0, void 0, function* () {
+        if (token && id && currentChatUserId) {
+            const formData = new FormData();
+            formData.append("token", token);
+            formData.append("sender_id", id);
+            formData.append("receiver_id", currentChatUserId);
+            formData.append("message", message);
+            const result = yield fetch("http://webp-ilv-backend.cs.technikum-wien.at/messenger/send_message.php", {
+                method: "POST",
+                body: formData
+            });
+            const response = yield result.json();
+            console.log("Nachricht gesendet:", response);
+        }
     });
 }
 function renderUsers(users) {
@@ -111,7 +105,7 @@ function renderUsers(users) {
         button.addEventListener("click", () => {
             currentChatUserId = user.id;
             if (token && id) {
-                loadConversation(token, id, user.id);
+                loadConversation();
             }
             const chatWindow = document.getElementById("chatWindow");
             chatWindow.classList.add("display");
@@ -120,18 +114,15 @@ function renderUsers(users) {
         list.appendChild(button);
     });
 }
-function sendMessage(token, sender_id, receiver_id, message) {
-    return __awaiter(this, void 0, void 0, function* () {
-        const formData = new FormData();
-        formData.append("token", token);
-        formData.append("sender_id", sender_id);
-        formData.append("receiver_id", receiver_id);
-        formData.append("message", message);
-        const result = yield fetch("http://webp-ilv-backend.cs.technikum-wien.at/messenger/send_message.php", {
-            method: "POST",
-            body: formData
-        });
-        const response = yield result.json();
-        console.log("Nachricht gesendet:", response);
+function renderMessages(messages) {
+    const container = document.getElementById("messages");
+    container.innerHTML = "";
+    messages.forEach(msg => {
+        const div = document.createElement("div");
+        const isMine = msg.sender_id === id;
+        div.classList.add("message");
+        div.classList.add(isMine ? "mine" : "other");
+        div.textContent = msg.message;
+        container.appendChild(div);
     });
 }
