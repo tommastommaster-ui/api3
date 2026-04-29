@@ -20,27 +20,6 @@ formLogin.addEventListener("submit", async (event) => {
     await loadUsers();
 })
 
-const chatForm = document.getElementById("chat-form") as HTMLFormElement;
-
-chatForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!token || !id || !currentChatUserId) return;
-
-    const input = document.getElementById("chatInput") as HTMLInputElement;
-    const message = input.value.trim(); //wieso brauche ich hier trim
-
-    if (!message) return;
-
-    await sendMessage(message);
-
-    input.value = ""; // Input leeren
-
-    // optional: Chat neu laden
-
-    await loadConversation();
-});
-
 async function loginUser(user: UserLogin) {
     const formData = new FormData();
     formData.append("username_or_email", user.nameEmail);
@@ -70,41 +49,8 @@ async function loadUsers() {
     }
 }
 
-async function loadConversation() {
-    const url = `http://webp-ilv-backend.cs.technikum-wien.at/messenger/get_conversation.php?token=${token}&user1_id=${id}&user2_id=${currentChatUserId}`;
-    const result = await fetch(url, {
-        method: "GET"
-    })
-    const conversation = await result.json();
-    console.log(conversation);
-    if(id)
-    {
-        renderMessages(conversation);
-    }
-    
 
-}
-
-async function sendMessage(message: string) {
-    if(token && id && currentChatUserId)
-    {
-        const formData = new FormData();
-        formData.append("token", token);
-        formData.append("sender_id", id);
-        formData.append("receiver_id", currentChatUserId);
-        formData.append("message", message);
-            const result = await fetch("http://webp-ilv-backend.cs.technikum-wien.at/messenger/send_message.php",
-        {
-            method: "POST",
-            body: formData
-        }
-    );
-    const response = await result.json();
-    console.log("Nachricht gesendet:", response);
-    }
-}
-
-
+//Task 1 renderUser mit BUtton
 function renderUsers(users: any[]) {
     const list = document.getElementById("userList") as HTMLDivElement;
 
@@ -119,37 +65,86 @@ function renderUsers(users: any[]) {
 
         button.addEventListener("click", () => {
             currentChatUserId = user.id;
-            if(token && id)
-            {
+            if (token && id) {
                 loadConversation();
             }
             const chatWindow = document.getElementById("chatWindow") as HTMLDivElement;
             chatWindow.classList.add("display");
-            
-            
+
+
         });
         list.appendChild(p);
         list.appendChild(button);
     });
 }
+//Task 2 LoadConvo as bubble
+async function loadConversation() {
+    const url = `http://webp-ilv-backend.cs.technikum-wien.at/messenger/get_conversation.php?token=${token}&user1_id=${id}&user2_id=${currentChatUserId}`;
+    const result = await fetch(url, {
+        method: "GET"
+    })
+    const conversation = await result.json();
+    console.log(conversation);
+    if (id) {
+        renderMessages(conversation);
+    }
 
+}
 
 function renderMessages(messages: any[]) {
     const container = document.getElementById("messages") as HTMLDivElement;
 
     container.innerHTML = "";
 
-    messages.forEach(msg => {
+    messages.forEach(message => {
         const div = document.createElement("div");
 
-        const isMine = msg.sender_id === id;
-        
+        const isMine = message.sender_id === id;
 
-        div.classList.add("message");
+
+        //div.classList.add("message");
         div.classList.add(isMine ? "mine" : "other");
 
-        div.textContent = msg.message;
+        div.textContent = message.message;
 
         container.appendChild(div);
     });
+}
+
+//Task 3 send Message
+const chatForm = document.getElementById("chat-form") as HTMLFormElement;
+
+chatForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    if (!token || !id || !currentChatUserId) return;
+
+    const input = document.getElementById("chatInput") as HTMLInputElement;
+    const message = input.value.trim(); //wieso brauche ich hier trim
+
+    if (!message) return;
+
+    await sendMessage(message);
+
+    input.value = "";
+
+    await loadConversation();
+});
+
+async function sendMessage(message: string) {
+    if (token && id && currentChatUserId) {
+        const formData = new FormData();
+        formData.append("token", token);
+        formData.append("sender_id", id);
+        formData.append("receiver_id", currentChatUserId);
+        formData.append("message", message);
+        const result = await fetch("http://webp-ilv-backend.cs.technikum-wien.at/messenger/send_message.php",
+            {
+                method: "POST",
+                body: formData
+            }
+        );
+        const response = await result.json();
+        console.log("Nachricht gesendet:", response);
+    }
 }
