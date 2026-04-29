@@ -12,7 +12,6 @@ let token = null;
 let id = null;
 let currentChatUserId = null;
 const formLogin = document.getElementById('loginPage');
-const container = document.getElementById("messages");
 const chatWindow = document.getElementById("chatWindow");
 formLogin.addEventListener("submit", (event) => __awaiter(void 0, void 0, void 0, function* () {
     chatWindow.classList.remove("display");
@@ -91,6 +90,7 @@ function loadConversation() {
         }
     });
 }
+const container = document.getElementById("messages");
 function renderMessages(messages) {
     container.innerHTML = "";
     messages.forEach(message => {

@@ -8,7 +8,6 @@ interface UserLogin {
 }
 
 const formLogin = document.getElementById('loginPage') as HTMLFormElement;
-const container = document.getElementById("messages") as HTMLDivElement;
 const chatWindow = document.getElementById("chatWindow") as HTMLDivElement;
 
 formLogin.addEventListener("submit", async (event) => {
@@ -97,7 +96,7 @@ async function loadConversation() {
     }
 
 }
-
+const container = document.getElementById("messages") as HTMLDivElement;
 function renderMessages(messages: any[]) {
 
     container.innerHTML = "";
