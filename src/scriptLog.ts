@@ -8,14 +8,21 @@ interface UserLogin {
 }
 
 const formLogin = document.getElementById('loginPage') as HTMLFormElement;
+const container = document.getElementById("messages") as HTMLDivElement;
+const chatWindow = document.getElementById("chatWindow") as HTMLDivElement;
 
 formLogin.addEventListener("submit", async (event) => {
+    chatWindow.classList.remove("display");
+    token = null;
+    id = null;
+    currentChatUserId = null;
     event.preventDefault();
 
     const user: UserLogin = {
         nameEmail: (document.getElementById("username_or_email") as HTMLInputElement).value,
         password: (document.getElementById("password") as HTMLInputElement).value,
     }
+
     await loginUser(user);
     await loadUsers();
 })
@@ -92,7 +99,6 @@ async function loadConversation() {
 }
 
 function renderMessages(messages: any[]) {
-    const container = document.getElementById("messages") as HTMLDivElement;
 
     container.innerHTML = "";
 
@@ -101,8 +107,7 @@ function renderMessages(messages: any[]) {
 
         const isMine = message.sender_id === id;
 
-
-        //div.classList.add("message");
+        div.classList.add("message");
         div.classList.add(isMine ? "mine" : "other");
 
         div.textContent = message.message;
@@ -112,15 +117,15 @@ function renderMessages(messages: any[]) {
 }
 
 //Task 3 send Message
-const chatForm = document.getElementById("chat-form") as HTMLFormElement;
 
+const chatForm = document.getElementById("chat-form") as HTMLFormElement;
 chatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     if (!token || !id || !currentChatUserId) return;
 
     const input = document.getElementById("chatInput") as HTMLInputElement;
-    const message = input.value.trim(); //wieso brauche ich hier trim
+    const message = input.value.trim(); 
 
     if (!message) return;
 
